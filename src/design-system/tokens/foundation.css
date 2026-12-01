@@ -1,0 +1,11 @@
+/* Phase 01 验证用语义变量；不构成 Phase 02 设计系统决议。 */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --muted: #f5f5f5;
+  --muted-foreground: #525252;
+  --input: #737373;
+  --ring: #525252;
+}
