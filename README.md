@@ -47,6 +47,14 @@ React、TypeScript、Vite、Tailwind CSS、shadcn/ui 风格源码、Radix、Luci
 不包含路由、全局状态、请求框架、SSR、完整组件库、业务模块或模型调度。
 当前系统字体、中性色与语义变量仅供工程验证，Phase 02 重新评审。
 
+设计系统及后续阶段的资料搜集从 [资产目录](DESIGN-CATALOG.md) 选任务，按 [搜集与交接流程](DESIGN-RESEARCH.md) 提交。目录覆盖设计规范、图标库、素材、交互模式、组件库、页面模板和质量验收。
+
+从首轮盘点到 AI 组装 Demo 的分批交接和试跑验收见 [Demo 组装交接](DEMO-ASSEMBLY-HANDOFF.md)。
+
+[AI 工作台 V2 离线示例](docs/examples/ai-workbench-v2.html)展示桌面三栏、移动 Web 确认弹窗和任务结果。下载 HTML 后用浏览器打开即可运行。
+
+桌面 Web 和移动 App 的 [规范册及共用图标库](DESIGN-CATALOG.md#pc-与-app-规范册) 按平台组合，并区分草案、已采纳和已实测范围。
+
 `components.json` 保存 shadcn 路径与基础配置。现有三个组件为手动集成的最小源码，未宣称由 CLI 生成。
 后续需要使用 CLI 时，应先核实并固定已发布版本，审阅生成 diff 及新依赖；不要直接覆盖已维护组件。
 

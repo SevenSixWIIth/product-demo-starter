@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>AI 工作台 · 本地合成演示</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #192334;
+        background: #eef2f8;
+        line-height: 1.5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: #eef2f8;
+      }
+      button,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid #c8d3e2;
+        background: #fff;
+        color: inherit;
+        border-radius: 9px;
+        padding: 0.55rem 0.8rem;
+        min-height: 44px;
+      }
+      button:hover {
+        background: #edf2fa;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.55;
+      }
+      :focus-visible {
+        outline: 2px solid #2556ae;
+        outline-offset: 2px;
+      }
+      .primary {
+        background: #224c98;
+        color: #fff;
+        border-color: #224c98;
+      }
+      .primary:not(:disabled):hover {
+        background: #183a7a;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .top {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        background: #fff;
+        border-bottom: 1px solid #d8e1ee;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .brand strong {
+        font-size: 1.08rem;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .side-entry {
+        display: none;
+      }
+      .layout {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr) 320px;
+        gap: 14px;
+        overflow: hidden;
+      }
+      .panel {
+        min-width: 0;
+        min-height: 0;
+        background: #fff;
+        border: 1px solid #d8e1ee;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+      }
+      .side-panel {
+        overflow-y: auto;
+        padding: 14px;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .panel-head h2 {
+        font-size: 1rem;
+        margin: 0;
+      }
+      .center {
+        overflow: hidden;
+      }
+      .conversation-view {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+      }
+      .center-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px 6px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 0.6rem;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+      .center-head h1 {
+        margin: 0;
+      }
+      .thread {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 16px 10px;
+        scroll-behavior: smooth;
+      }
+      .intro {
+        padding: 18px 0 12px;
+        border-bottom: 1px solid #e6edf6;
+      }
+      .intro h2 {
+        font-size: 1.05rem;
+      }
+      .muted {
+        color: #53647b;
+      }
+      .messages {
+        display: grid;
+        gap: 10px;
+        padding: 12px 0;
+      }
+      .msg {
+        max-width: 92%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .msg.user {
+        margin-left: auto;
+        background: #e8effe;
+        border: 1px solid #d3e0f7;
+      }
+      .msg.assistant {
+        background: #f5f8fc;
+        border: 1px solid #e0e8f4;
+      }
+      .msg-tag {
+        display: block;
+        font-size: 11px;
+        color: #6b7c93;
+        margin-bottom: 3px;
+      }
+      .msg p {
+        margin: 0;
+      }
+      .task {
+        border: 1px solid #d8e1ee;
+        background: #f8fafd;
+        border-radius: 12px;
+        padding: 12px;
+        margin: 4px 0 10px;
+        overflow-wrap: anywhere;
+      }
+      .task-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .task-head h3 {
+        margin: 0;
+      }
+      .task-state {
+        font-size: 11px;
+        color: #2556ae;
+        background: #e8effe;
+        border-radius: 999px;
+        padding: 2px 8px;
+        white-space: nowrap;
+      }
+      .task-prompt {
+        font-size: 13px;
+        color: #53647b;
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      .task-prompt {
+        max-height: 4.5em;
+        overflow: auto;
+      }
+      .task-status {
+        font-size: 13px;
+        margin: 4px 0 8px;
+      }
+      .task-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .composer {
+        flex: 0 0 auto;
+        padding: 7px 12px 9px;
+        border-top: 1px solid #e1e8f3;
+        background: #fff;
+        border-radius: 0 0 14px 14px;
+      }
+      .composer-box {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        border: 1px solid #aebdd1;
+        border-radius: 14px;
+        background: #fff;
+        padding: 4px 4px 4px 10px;
+      }
+      .composer-box:focus-within {
+        border-color: #2556ae;
+        box-shadow: 0 0 0 2px #cfe0ff;
+      }
+      #draft {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 40px;
+        max-height: 88px;
+        overflow-y: auto;
+        resize: none;
+        border: 0;
+        padding: 9px 0;
+        background: transparent;
+        line-height: 1.4;
+        outline: none;
+      }
+      .send {
+        flex: 0 0 auto;
+        min-width: 72px;
+      }
+      .sim-note {
+        margin: 5px 2px 0;
+        font-size: 11px;
+        color: #6b7c93;
+      }
+      .detail {
+        height: 100%;
+        overflow-y: auto;
+        padding: 14px 16px 18px;
+      }
+      .detail-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .detail-head button {
+        min-height: 44px;
+        padding: 0.35rem 0.7rem;
+      }
+      .detail h2 {
+        font-size: 1.15rem;
+        margin-top: 4px;
+      }
+      .outline-card {
+        border: 1px solid #d8e1ee;
+        background: #f8fafd;
+        border-radius: 12px;
+        padding: 12px;
+        margin: 10px 0 12px;
+        overflow-wrap: anywhere;
+      }
+      .outline-card h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .outline-card ol {
+        margin: 8px 0 0;
+        padding-left: 1.3rem;
+      }
+      .outline-card li {
+        margin-bottom: 6px;
+      }
+      .progress {
+        border: 1px solid #d8e1ee;
+        background: #f8fafd;
+        border-radius: 12px;
+        padding: 8px 12px;
+        margin: 0 0 12px;
+      }
+      .progress summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 2px 0;
+      }
+      .progress ol {
+        margin: 8px 0 0;
+        padding-left: 1.3rem;
+      }
+      .progress li {
+        margin-bottom: 4px;
+      }
+      .stage {
+        font-size: 12px;
+        color: #53647b;
+        margin-left: 0.35rem;
+      }
+      .result-empty {
+        font-size: 13px;
+        color: #53647b;
+      }
+      .result-running {
+        font-size: 13px;
+        color: #455873;
+        margin: 4px 0 8px;
+      }
+      .result-open {
+        margin-top: 8px;
+      }
+      .sessions {
+        display: grid;
+        gap: 6px;
+      }
+      .sessions button {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .sessions small {
+        font-size: 11px;
+        color: #6b7c93;
+      }
+      .sessions [aria-current='page'] {
+        background: #e8effe;
+        border-color: #b5caed;
+      }
+      dialog {
+        width: min(460px, calc(100vw - 24px));
+        border: 1px solid #c3cfdf;
+        border-radius: 16px;
+        padding: 18px;
+        color: inherit;
+        background: #fff;
+        max-height: 85dvh;
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #18263970;
+      }
+      dialog h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.1rem;
+      }
+      .dialog-prompt {
+        max-height: min(160px, 24dvh);
+        overflow: auto;
+        margin: 10px 0 16px;
+        padding: 10px 12px;
+        background: #f5f8fc;
+        border-left: 3px solid #b5caed;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      .dialog-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .dialog-head h2 {
+        margin: 0;
+      }
+      #panel-dialog-body {
+        min-width: 0;
+      }
+      @media (max-width: 1100px) {
+        .top[inert] .top-actions {
+          display: none;
+        }
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 10px 12px;
+        }
+        #side,
+        #right {
+          display: none;
+        }
+        .side-entry {
+          display: inline-flex;
+        }
+      }
+      @media (max-width: 520px) {
+        .top {
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .brand strong {
+          font-size: 1rem;
+        }
+        .top-actions {
+          gap: 5px;
+        }
+        .top-actions button {
+          padding: 0.5rem 0.65rem;
+        }
+        .layout {
+          padding: 8px;
+        }
+        .center-head {
+          padding: 10px 12px 4px;
+        }
+        .thread {
+          padding: 0 12px 8px;
+        }
+        .composer {
+          padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+        }
+        .send {
+          min-width: 64px;
+        }
+        dialog {
+          padding: 16px;
+        }
+        #outline-dialog,
+        #cancel-dialog {
+          position: fixed;
+          inset: auto 0 0;
+          width: 100%;
+          margin: 0;
+          border-radius: 18px 18px 0 0;
+          padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+        .dialog-actions button {
+          flex: 1 1 auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .thread {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <strong>AI 工作台</strong>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="side-entry" id="open-sessions">
+          会话
+        </button>
+        <button type="button" class="side-entry" id="open-result">结果</button>
+        <button type="button" class="primary" id="outline-entry">
+          生成访谈提纲
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="panel side-panel" id="side" aria-label="会话导航">
+        <div class="panel-head">
+          <h2>会话</h2>
+          <button type="button" id="new-session">新建</button>
+        </div>
+        <div class="sessions" id="nav"></div>
+      </nav>
+
+      <main class="panel center" aria-labelledby="conversation-title">
+        <div id="conversation-view" class="conversation-view">
+          <div class="center-head">
+            <div>
+              <h1 id="conversation-title">产品访谈</h1>
+            </div>
+          </div>
+          <div class="thread" id="thread">
+            <div class="intro" id="intro">
+              <h2>今天想了解哪类用户？</h2>
+              <p class="muted">
+                先讨论要验证的问题，再把访谈目标整理成 30 分钟的提纲。
+              </p>
+            </div>
+            <div class="messages" id="messages"></div>
+            <section class="task" id="task" hidden aria-labelledby="task-title">
+              <div class="task-head">
+                <h3 id="task-title" tabindex="-1">访谈提纲</h3>
+                <span class="task-state" id="task-state"></span>
+              </div>
+              <p class="task-prompt" id="task-prompt"></p>
+              <p class="task-status" id="task-status" role="status"></p>
+              <div class="task-actions">
+                <button type="button" id="cancel-task" hidden>取消任务</button>
+                <button type="button" id="restart-task" hidden>重新开始</button>
+                <button type="button" class="primary" id="open-outline" hidden>
+                  打开访谈提纲
+                </button>
+              </div>
+            </section>
+          </div>
+          <form id="composer" class="composer">
+            <label class="sr-only" for="draft">提示词</label>
+            <div class="composer-box">
+              <textarea
+                id="draft"
+                rows="1"
+                placeholder="输入提示词…"
+                aria-describedby="sim-note"
+              ></textarea>
+              <button type="submit" class="primary send" id="send">发送</button>
+            </div>
+            <p class="sim-note" id="sim-note">本地模拟 · 不连接模型服务</p>
+          </form>
+        </div>
+
+        <section
+          class="detail"
+          id="detail"
+          hidden
+          aria-labelledby="detail-title"
+        >
+          <div class="detail-head">
+            <button type="button" id="back">← 返回对话</button>
+          </div>
+          <h2 id="detail-title" tabindex="-1">访谈提纲</h2>
+          <p class="muted" id="detail-status"></p>
+          <article class="outline-card">
+            <p class="task-prompt" id="detail-prompt"></p>
+            <ol id="detail-outline">
+              <li>5 分钟：了解用户当前任务和常用工具。</li>
+              <li>
+                15 分钟：请用户演示一次工作台使用过程，追问犹豫或中断的原因。
+              </li>
+              <li>10 分钟：确认最有价值的环节和下一次使用意愿。</li>
+            </ol>
+          </article>
+          <details class="progress">
+            <summary>执行进度（3 步）</summary>
+            <ol id="detail-steps"></ol>
+          </details>
+        </section>
+      </main>
+
+      <aside
+        class="panel side-panel result-panel"
+        id="right"
+        aria-label="结果面板"
+      >
+        <div class="panel-head">
+          <h2>结果</h2>
+        </div>
+        <div id="right-body"></div>
+      </aside>
+    </div>
+
+    <dialog
+      id="outline-dialog"
+      aria-labelledby="outline-dialog-title"
+      aria-describedby="outline-dialog-desc"
+    >
+      <h2 id="outline-dialog-title">确认生成访谈提纲</h2>
+      <p class="muted" id="outline-dialog-desc">
+        将使用以下提示词在本地模拟生成 3 步进度和一份示例提纲。
+      </p>
+      <blockquote class="dialog-prompt" id="outline-dialog-prompt"></blockquote>
+      <div class="dialog-actions">
+        <button type="button" id="outline-back">返回编辑</button>
+        <button type="button" class="primary" id="outline-primary">
+          确认生成
+        </button>
+      </div>
+    </dialog>
+
+    <dialog
+      id="cancel-dialog"
+      aria-labelledby="cancel-title"
+      aria-describedby="cancel-desc"
+    >
+      <h2 id="cancel-title">取消这次生成？</h2>
+      <p class="muted" id="cancel-desc">取消后不会生成提纲，可以重新开始。</p>
+      <div class="dialog-actions">
+        <button type="button" id="continue-task" autofocus>继续生成</button>
+        <button type="button" id="cancel-primary">确认取消</button>
+      </div>
+    </dialog>
+
+    <dialog id="panel-dialog" aria-labelledby="panel-dialog-title">
+      <div class="dialog-head">
+        <h2 id="panel-dialog-title"></h2>
+        <button type="button" id="panel-close">关闭</button>
+      </div>
+      <div id="panel-dialog-body"></div>
+    </dialog>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const steps = ['整理访谈目标', '起草访谈问题', '生成访谈提纲'];
+      const outline = [
+        '5 分钟：了解用户当前任务和常用工具。',
+        '15 分钟：请用户演示一次工作台使用过程，追问犹豫或中断的原因。',
+        '10 分钟：确认最有价值的环节和下一次使用意愿。',
+      ];
+      const seed =
+        '为第一次使用 AI 工作台的产品经理，生成一份 30 分钟的访谈提纲。';
+      const stateLabels = {
+        idle: '等待开始',
+        running: '正在生成',
+        done: '提纲已生成',
+        cancelled: '已取消',
+      };
+      const makeSession = (id, title) => ({
+        id,
+        title,
+        draft: '',
+        messages: [],
+        outlinePrompt: '',
+        stage: 'idle',
+        step: 0,
+        timer: null,
+      });
+
+      const sessions = [
+        makeSession(1, '产品访谈'),
+        makeSession(2, '探索工作台'),
+      ];
+      let selected = sessions[0];
+      let preview = false;
+      let returnToId = null;
+      let outlineTrigger = null;
+      let outlineAction = null;
+      let pendingOutlinePrompt = '';
+      let panelTrigger = null;
+      let panelToDetail = false;
+      let cancelTarget = null;
+      const previewBackground = document.querySelectorAll(
+        '.top, #side, #right',
+      );
+
+      function syncDraftHeight() {
+        const el = $('draft');
+        el.style.height = '40px';
+        el.style.height = Math.max(40, Math.min(el.scrollHeight, 88)) + 'px';
+      }
+
+      function scrollThread() {
+        const thread = $('thread');
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      function renderNav(container) {
+        container.replaceChildren(
+          ...sessions.map((item) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.session = item.id;
+            button.textContent = item.title;
+            if (item === selected) button.setAttribute('aria-current', 'page');
+            const state = document.createElement('small');
+            state.textContent = stateLabels[item.stage];
+            button.append(state);
+            button.onclick = () => selectSession(item);
+            return button;
+          }),
+        );
+      }
+
+      function renderMessages(item) {
+        $('messages').replaceChildren(
+          ...item.messages.map((message) => {
+            const row = document.createElement('div');
+            row.className = 'msg ' + message.role;
+            if (message.role === 'assistant') {
+              const tag = document.createElement('span');
+              tag.className = 'msg-tag';
+              tag.textContent = '本地合成回复';
+              row.append(tag);
+            }
+            const content = document.createElement('p');
+            content.textContent = message.text;
+            row.append(content);
+            return row;
+          }),
+        );
+      }
+
+      function renderTask(item) {
+        const hasTask = Boolean(item.outlinePrompt);
+        $('task').hidden = !hasTask;
+        if (!hasTask) return;
+        $('task-state').textContent = stateLabels[item.stage];
+        $('task-prompt').textContent = '任务：' + item.outlinePrompt;
+        $('task-status').textContent =
+          item.stage === 'running'
+            ? '正在生成提纲…第 ' +
+              Math.min(item.step + 1, steps.length) +
+              '/3 步'
+            : item.stage === 'done'
+              ? '提纲已生成。'
+              : '任务已取消，可以重新开始。';
+        $('cancel-task').hidden = item.stage !== 'running';
+        $('restart-task').hidden = item.stage !== 'cancelled';
+        $('open-outline').hidden = item.stage !== 'done';
+      }
+
+      function renderDetail(item) {
+        $('detail-status').textContent =
+          item.stage === 'done'
+            ? '提纲已生成 · 本地合成'
+            : stateLabels[item.stage];
+        $('detail-prompt').textContent = '任务：' + item.outlinePrompt;
+        $('detail-steps').replaceChildren(
+          ...steps.map((label, index) => {
+            const li = document.createElement('li');
+            li.textContent = label;
+            const state = document.createElement('span');
+            state.className = 'stage';
+            state.textContent =
+              item.stage === 'done' || index < item.step
+                ? '已完成'
+                : index === item.step
+                  ? '进行中'
+                  : '待处理';
+            li.append(state);
+            return li;
+          }),
+        );
+      }
+
+      function createResultNode(item, onOpen, openId = '') {
+        const fragment = document.createDocumentFragment();
+        if (!item.outlinePrompt) {
+          const empty = document.createElement('p');
+          empty.className = 'result-empty';
+          empty.textContent = '尚未生成提纲。使用顶部「生成访谈提纲」入口。';
+          fragment.append(empty);
+          return fragment;
+        }
+
+        const status = document.createElement('p');
+        status.className = 'result-running';
+        status.textContent =
+          item.stage === 'running'
+            ? '正在生成提纲…第 ' +
+              Math.min(item.step + 1, steps.length) +
+              '/3 步'
+            : item.stage === 'done'
+              ? '提纲已生成 · 本地合成'
+              : '任务已取消，未生成提纲。';
+        fragment.append(status);
+
+        if (item.stage !== 'done') {
+          const note = document.createElement('p');
+          note.className = 'result-running';
+          note.textContent =
+            item.stage === 'running'
+              ? '完成后会在这里显示提纲。'
+              : '可从任务卡片重新开始。';
+          fragment.append(note);
+          return fragment;
+        }
+
+        const card = document.createElement('article');
+        card.className = 'outline-card';
+        const heading = document.createElement('h3');
+        heading.textContent = '访谈提纲';
+        const prompt = document.createElement('p');
+        prompt.className = 'task-prompt';
+        prompt.textContent = '任务：' + item.outlinePrompt;
+        const list = document.createElement('ol');
+        outline.forEach((text) => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          list.append(li);
+        });
+        card.append(heading, prompt, list);
+        fragment.append(card);
+
+        const progress = document.createElement('details');
+        progress.className = 'progress';
+        const summary = document.createElement('summary');
+        summary.textContent = '执行进度（3 步）';
+        const stepList = document.createElement('ol');
+        steps.forEach((label) => {
+          const li = document.createElement('li');
+          li.textContent = label;
+          const state = document.createElement('span');
+          state.className = 'stage';
+          state.textContent = '已完成';
+          li.append(state);
+          stepList.append(li);
+        });
+        progress.append(summary, stepList);
+        fragment.append(progress);
+
+        if (onOpen) {
+          const open = document.createElement('button');
+          open.type = 'button';
+          open.className = 'result-open';
+          if (openId) open.id = openId;
+          open.textContent = '在对话中打开';
+          open.onclick = () => onOpen(open);
+          fragment.append(open);
+        }
+        return fragment;
+      }
+
+      function renderRight(item) {
+        $('right-body').replaceChildren(
+          createResultNode(item, (button) => openDetail(button), 'right-open'),
+        );
+      }
+
+      function render() {
+        const item = selected;
+        $('conversation-title').textContent = item.title;
+        if ($('draft').value !== item.draft) {
+          $('draft').value = item.draft;
+          syncDraftHeight();
+        }
+        $('send').disabled = !item.draft.trim();
+        $('outline-entry').disabled = item.stage === 'running';
+        $('intro').hidden =
+          item.messages.length > 0 || Boolean(item.outlinePrompt);
+        renderMessages(item);
+        renderTask(item);
+        $('conversation-view').hidden = preview;
+        $('conversation-view').inert = preview;
+        $('detail').hidden = !preview;
+        previewBackground.forEach((element) => {
+          element.inert = preview;
+        });
+        if (preview) renderDetail(item);
+        renderRight(item);
+        renderNav($('nav'));
+      }
+
+      function selectSession(item) {
+        selected = item;
+        preview = false;
+        returnToId = null;
+        if ($('panel-dialog').open) $('panel-dialog').close();
+        render();
+        $('draft').focus();
+      }
+
+      function openDetail(trigger) {
+        if (selected.stage !== 'done') return;
+        returnToId = trigger?.id || 'open-outline';
+        preview = true;
+        render();
+        $('detail').querySelector('details').open = false;
+        $('detail-title').focus();
+      }
+
+      function openOutlineDialog(trigger) {
+        if ($('outline-dialog').open) return;
+        outlineTrigger = trigger;
+        outlineAction = null;
+        pendingOutlinePrompt =
+          trigger.id === 'restart-task'
+            ? selected.outlinePrompt
+            : selected.draft.trim() || seed;
+        $('outline-dialog-prompt').textContent = pendingOutlinePrompt;
+        $('outline-dialog').showModal();
+        $('outline-primary').focus();
+      }
+
+      function startOutline() {
+        const item = selected;
+        clearInterval(item.timer);
+        item.outlinePrompt = pendingOutlinePrompt;
+        item.stage = 'running';
+        item.step = 0;
+        preview = false;
+        render();
+        scrollThread();
+        $('task-title').focus();
+        const run = setInterval(() => {
+          if (item.timer !== run || item.stage !== 'running') return;
+          item.step += 1;
+          const wasCancelling = document.activeElement === $('cancel-task');
+          if (item.step >= steps.length) {
+            clearInterval(run);
+            item.timer = null;
+            item.stage = 'done';
+            if (cancelTarget === item && $('cancel-dialog').open) {
+              $('cancel-desc').textContent =
+                '提纲已经生成，可以关闭窗口查看结果。';
+              $('continue-task').textContent = '关闭';
+              $('cancel-primary').hidden = true;
+              $('continue-task').focus();
+            }
+          }
+          if (selected === item) {
+            render();
+            if (item.stage === 'done' && wasCancelling)
+              $('open-outline').focus();
+          }
+        }, 1900);
+        item.timer = run;
+      }
+
+      function openPanel(kind, trigger) {
+        if ($('panel-dialog').open) return;
+        panelTrigger = trigger;
+        $('panel-dialog-title').textContent =
+          kind === 'sessions' ? '会话' : '结果';
+        const body = $('panel-dialog-body');
+        if (kind === 'sessions') {
+          const list = document.createElement('div');
+          list.className = 'sessions';
+          renderNav(list);
+          body.replaceChildren(list);
+        } else {
+          body.replaceChildren(
+            createResultNode(selected, () => {
+              panelToDetail = true;
+              $('panel-dialog').close();
+              openDetail(panelTrigger);
+            }),
+          );
+        }
+        $('panel-dialog').showModal();
+        if (kind === 'sessions') body.querySelector('button')?.focus();
+        else $('panel-close').focus();
+      }
+
+      $('draft').addEventListener('input', (event) => {
+        selected.draft = event.target.value;
+        $('send').disabled = !selected.draft.trim();
+        syncDraftHeight();
+      });
+
+      $('composer').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = $('draft').value.trim();
+        if (!text) return;
+        selected.messages.push({ role: 'user', text });
+        selected.messages.push({
+          role: 'assistant',
+          text: '可以从一次真实经历开始：请受访者回忆最近制作 Demo 的过程，再追问在哪一步犹豫、返工或中断。',
+        });
+        selected.draft = '';
+        $('draft').value = '';
+        syncDraftHeight();
+        render();
+        scrollThread();
+        $('draft').focus();
+      });
+
+      $('new-session').onclick = () => {
+        const id = sessions.length + 1;
+        const item = makeSession(id, '新对话 ' + id);
+        sessions.push(item);
+        selectSession(item);
+      };
+      $('outline-entry').onclick = () => openOutlineDialog($('outline-entry'));
+      $('restart-task').onclick = () => openOutlineDialog($('restart-task'));
+      $('cancel-task').onclick = () => {
+        if (selected.stage !== 'running') return;
+        cancelTarget = selected;
+        $('cancel-desc').textContent = '取消后不会生成提纲，可以重新开始。';
+        $('continue-task').textContent = '继续生成';
+        $('cancel-primary').hidden = false;
+        $('cancel-dialog').showModal();
+        $('continue-task').focus();
+      };
+      $('continue-task').onclick = () => $('cancel-dialog').close();
+      $('cancel-primary').onclick = () => {
+        if (cancelTarget?.stage !== 'running') return;
+        clearInterval(cancelTarget.timer);
+        cancelTarget.timer = null;
+        cancelTarget.stage = 'cancelled';
+        render();
+        $('cancel-dialog').close();
+      };
+      $('cancel-dialog').addEventListener('close', () => {
+        if (cancelTarget !== selected) return;
+        const target = {
+          running: 'cancel-task',
+          cancelled: 'restart-task',
+          done: 'open-outline',
+        }[selected.stage];
+        if (target) $(target).focus();
+        cancelTarget = null;
+      });
+      $('open-sessions').onclick = () =>
+        openPanel('sessions', $('open-sessions'));
+      $('open-result').onclick = () => openPanel('result', $('open-result'));
+      $('panel-close').onclick = () => $('panel-dialog').close();
+      $('panel-dialog').addEventListener('close', () => {
+        if (panelToDetail) {
+          panelToDetail = false;
+          return;
+        }
+        panelTrigger?.focus();
+      });
+      $('open-outline').onclick = () => openDetail($('open-outline'));
+      $('back').onclick = () => {
+        preview = false;
+        render();
+        const target = returnToId ? $(returnToId) : null;
+        if (target && !target.hidden && target.offsetParent !== null)
+          target.focus();
+        else $('draft').focus();
+      };
+
+      $('detail').addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          $('back').click();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const first = $('back');
+        const last = $('detail').querySelector('summary');
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      $('outline-back').onclick = () => {
+        outlineAction = 'edit';
+        $('outline-dialog').close();
+      };
+      $('outline-primary').onclick = () => {
+        outlineAction = 'confirm';
+        $('outline-dialog').close();
+        startOutline();
+      };
+      $('outline-dialog').addEventListener('close', () => {
+        if (outlineAction === 'edit') $('draft').focus();
+        else if (outlineAction !== 'confirm' && outlineTrigger)
+          outlineTrigger.focus();
+        outlineAction = null;
+      });
+
+      render();
+      syncDraftHeight();
+    </script>
+  </body>
+</html>
