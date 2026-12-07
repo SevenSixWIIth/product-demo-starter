@@ -53,6 +53,8 @@ React、TypeScript、Vite、Tailwind CSS、shadcn/ui 风格源码、Radix、Luci
 
 [AI 工作台 V2 离线示例](docs/examples/ai-workbench-v2.html)展示桌面三栏、移动 Web 确认弹窗和任务结果。下载 HTML 后用浏览器打开即可运行。
 
+让 AI 按规则组装或评审 AI 原生产品时，使用 [AI 原生产品设计 Skill](docs/skills/ai-native-design/SKILL.md)。[独立安装包](docs/skills/ai-native-design.zip)附带规范册、候选图标和离线示例。更新资料后运行 `python3 docs/skills/package-ai-native-design.py` 重新打包。
+
 桌面 Web 和移动 App 的 [规范册及共用图标库](DESIGN-CATALOG.md#pc-与-app-规范册) 按平台组合，并区分草案、已采纳和已实测范围。
 
 `components.json` 保存 shadcn 路径与基础配置。现有三个组件为手动集成的最小源码，未宣称由 CLI 生成。
