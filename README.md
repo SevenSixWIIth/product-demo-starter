@@ -60,6 +60,8 @@ React、TypeScript、Vite、Tailwind CSS、shadcn/ui 风格源码、Radix、Luci
 `components.json` 保存 shadcn 路径与基础配置。现有三个组件为手动集成的最小源码，未宣称由 CLI 生成。
 后续需要使用 CLI 时，应先核实并固定已发布版本，审阅生成 diff 及新依赖；不要直接覆盖已维护组件。
 
+新 Demo 可选用 [IconPark 图标库](design/icons/usage.md)。仓库附带 2,658 个线性 SVG 的数据、中文可检索目录和常用操作映射。
+
 ## 从母工程创建 Demo
 
 建议在 GitHub 启用 Template Repository 后，使用模板创建独立仓库，也可复制工程并重新初始化 Git。

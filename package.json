@@ -20,6 +20,7 @@
     "check": "pnpm check:repository && pnpm typecheck && pnpm lint && pnpm format:check"
   },
   "dependencies": {
+    "@icon-park/react": "1.4.2",
     "@radix-ui/react-label": "2.1.7",
     "@radix-ui/react-slot": "1.2.3",
     "class-variance-authority": "0.7.1",
