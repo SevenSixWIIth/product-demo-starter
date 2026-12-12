@@ -8,7 +8,7 @@ export function Label({
   return (
     <LabelPrimitive.Root
       data-slot="label"
-      className={cn('text-sm font-medium', className)}
+      className={cn('text-ui-label font-medium', className)}
       {...props}
     />
   );

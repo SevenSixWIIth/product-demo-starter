@@ -9,18 +9,29 @@ export function EngineeringCheck() {
   const [count, setCount] = useState(0);
   const [message, setMessage] = useState('尚未执行交互验证。');
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-6 px-6 py-12">
-      <header className="space-y-3">
-        <p className="text-sm text-muted-foreground">Phase 01 · 工程基础设施</p>
-        <h1 className="break-words text-2xl font-semibold">
+    <main
+      id="main-content"
+      className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-ui-6 px-ui-6 py-ui-12"
+    >
+      <header className="space-y-ui-3">
+        <a
+          className="text-ui-label text-primary underline underline-offset-4"
+          href="/"
+        >
+          返回设计基础
+        </a>
+        <p className="text-ui-label text-muted-foreground">
+          Phase 01 · 工程基础设施
+        </p>
+        <h1 className="wrap-anywhere text-ui-heading font-semibold">
           product-demo-starter
         </h1>
         <p className="text-muted-foreground">
-          用于验证组件、样式、图标和 React 交互链路。此页面不代表正式设计风格。
+          用于验证组件、样式、图标和 React 交互链路。
         </p>
       </header>
       <form
-        className="space-y-4"
+        className="space-y-ui-4"
         onSubmit={(event) => {
           event.preventDefault();
           setCount(count + 1);
@@ -29,7 +40,7 @@ export function EngineeringCheck() {
           );
         }}
       >
-        <div className="space-y-2">
+        <div className="space-y-ui-2">
           <Label htmlFor="check-input">验证文本</Label>
           <Input
             id="check-input"
@@ -44,7 +55,7 @@ export function EngineeringCheck() {
         </Button>
         <p
           role="status"
-          className="min-h-12 break-words text-sm text-muted-foreground"
+          className="min-h-ui-12 wrap-anywhere text-ui-label text-muted-foreground"
         >
           {message}
         </p>

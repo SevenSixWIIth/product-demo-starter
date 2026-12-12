@@ -1,20 +1,59 @@
 @import 'tailwindcss';
 @import '../tokens/foundation.css';
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-surface: var(--surface);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
   --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
   --color-ring: var(--ring);
+
+  --font-sans: var(--type-sans);
+  --font-mono: var(--type-mono);
+  --text-ui-display: var(--type-display);
+  --text-ui-display--line-height: var(--type-display-leading);
+  --text-ui-heading: var(--type-heading);
+  --text-ui-heading--line-height: var(--type-heading-leading);
+  --text-ui-body: var(--type-body);
+  --text-ui-body--line-height: var(--type-body-leading);
+  --text-ui-label: var(--type-label);
+  --text-ui-label--line-height: var(--type-label-leading);
+  --text-ui-caption: var(--type-caption);
+  --text-ui-caption--line-height: var(--type-caption-leading);
+
+  --spacing-ui-1: var(--space-1);
+  --spacing-ui-2: var(--space-2);
+  --spacing-ui-3: var(--space-3);
+  --spacing-ui-4: var(--space-4);
+  --spacing-ui-6: var(--space-6);
+  --spacing-ui-8: var(--space-8);
+  --spacing-ui-12: var(--space-12);
+  --spacing-ui-16: var(--space-16);
+  --spacing-ui-control: var(--control-height);
+  --spacing-ui-control-sm: var(--control-height-sm);
+  --spacing-ui-icon: var(--icon-size);
+  --spacing-ui-icon-lg: var(--icon-size-lg);
+
+  --radius-ui-control: var(--radius-control);
+  --radius-ui-panel: var(--radius-panel);
 }
+
 @layer base {
   body {
-    margin: 0;
-    background: var(--background);
-    color: var(--foreground);
-    font-family: system-ui, sans-serif;
+    @apply bg-background font-sans text-ui-body text-foreground;
+  }
+
+  a:focus-visible {
+    @apply rounded-ui-control outline-2 outline-offset-2 outline-ring;
   }
 }

@@ -10,7 +10,7 @@ export function Input({
       data-slot="input"
       type={type}
       className={cn(
-        'flex h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        'h-ui-control w-full min-w-0 rounded-ui-control border border-input bg-background px-ui-3 text-ui-body text-foreground placeholder:text-muted-foreground enabled:hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:bg-muted disabled:opacity-60 aria-[invalid=true]:border-destructive aria-[invalid=true]:enabled:hover:border-destructive',
         className,
       )}
       {...props}
